@@ -1,0 +1,34 @@
+==================================================
+HASIL TEST UPDATE FITUR - TK App v2
+==================================================
+
+=== TEST RPP ===
+POST /api/rpp/ -> 201 | id=1 tema=Alam Semesta
+GET /api/rpp/?date=2026-02-24 -> 200 | count=1
+PUT /api/rpp/1 -> 200 | tema=Alam Semesta UPDATED
+
+=== TEST STORY LEARNING ===
+  POST story 'Mengenal Angka' [Kognitif] -> 201 id=1
+  POST story 'Membaca Cerita' [Bahasa] -> 201 id=2
+  POST story 'Bermain Bola' [Motorik] -> 201 id=3
+  POST story 'Menyusun Puzzle' [Kognitif] -> 201 id=4
+  POST story 'Melukis Bebas' [Seni] -> 201 id=5
+GET /api/story/ -> 200 | total=5
+GET /api/story/stats -> 200
+  total=5 | dominan=Kognitif
+  Kognitif: 2x (40.0%)
+  Bahasa: 1x (20.0%)
+  Motorik: 1x (20.0%)
+  Seni: 1x (20.0%)
+  Sosial-Emosional: 0x (0.0%)
+GET /api/story/?kategori=Kognitif -> 200 | count=2
+
+=== TEST ATTENDANCE STATS ===
+GET /api/attendance/stats-all -> 200
+  Budi Santoso: Hadir=3 Izin=0 Sakit=0 Total=3 (100.0%)
+  Siti Rahayu: Hadir=2 Izin=1 Sakit=0 Total=3 (66.7%)
+  Andi Pratama: Hadir=2 Izin=1 Sakit=0 Total=3 (66.7%)
+  Dewi Lestari: Hadir=2 Izin=1 Sakit=0 Total=3 (66.7%)
+  Mulyono: Hadir=1 Izin=0 Sakit=1 Total=2 (50.0%)
+
+SELESAI

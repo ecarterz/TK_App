@@ -1,0 +1,20 @@
+==================================================
+HASIL TEST CRUD - TK App API
+==================================================
+
+[1] GET /api/students/ -> 200 | Jumlah: 4
+     [1] Budi Santoso | TK A
+     [2] Siti Rahayu | TK B
+     [3] Andi Pratama | TK A
+     [4] Dewi Lestari | TK B
+[2] POST /api/students/ -> 201 | id=5 name=CRUDTest
+[3] PUT /api/students/5 -> 200 | name=CRUDTest-UPDATED kelas=TK B
+[4] POST /api/attendance/ -> 201 | CRUDTest-UPDATED | Hadir
+[5] GET /api/attendance/?date=2026-02-18 -> 200 | Jumlah: 2
+[6] POST /api/reports/ -> 201 | id=2 M=4 B=3 S=5
+[7] PUT /api/reports/2 -> 200 | M=5 B=5 S=5
+[8] GET /api/reports/5 -> 200 | Jumlah: 1
+[9] DELETE /api/students/5 -> 204
+[10] Verifikasi DELETE -> siswa 5 terhapus: True
+
+SEMUA TEST SELESAI
