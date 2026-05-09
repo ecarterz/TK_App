@@ -73,6 +73,13 @@
           <p class="text-2xl font-extrabold text-pink-600">{{ stats.totalGaleri }}</p>
         </div>
       </div>
+      <div class="card flex items-center gap-3 border-l-4 border-purple-400">
+        <div class="w-12 h-12 bg-purple-100 rounded-2xl flex items-center justify-center text-2xl">🧩</div>
+        <div>
+          <p class="text-xs text-gray-500 font-medium">Siswa Inklusi</p>
+          <p class="text-2xl font-extrabold text-purple-600">{{ stats.totalInklusi }}</p>
+        </div>
+      </div>
     </div>
 
     <!-- Menu Cepat -->
@@ -155,22 +162,25 @@ const stats = ref({
   totalStory: 0,
   totalRPP: 0,
   totalGaleri: 0,
+  totalInklusi: 0,
 });
 
 onMounted(async () => {
   try {
-    const [siswaRes, absensiRes, storyRes, rppRes, galleryRes] = await Promise.all([
+    const [siswaRes, absensiRes, storyRes, rppRes, galleryRes, inklusiRes] = await Promise.all([
       axios.get("http://localhost:8000/api/students/"),
       axios.get(`http://localhost:8000/api/attendance/?date=${todayStr}`),
       axios.get("http://localhost:8000/api/story/"),
       axios.get("http://localhost:8000/api/rpp/"),
       axios.get("http://localhost:8000/api/gallery/"),
+      axios.get("http://localhost:8000/api/students/inklusi/stats"),
     ]);
     stats.value.totalSiswa = siswaRes.data.length;
     stats.value.hadirHariIni = absensiRes.data.filter((a) => a.status === "Hadir").length;
     stats.value.totalStory = storyRes.data.length;
     stats.value.totalRPP = rppRes.data.length;
     stats.value.totalGaleri = galleryRes.data.length;
+    stats.value.totalInklusi = inklusiRes.data.total_inklusi;
   } catch (e) {
     console.error("Gagal memuat data dashboard", e);
   }

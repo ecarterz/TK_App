@@ -8,6 +8,9 @@ class MuridBase(BaseModel):
     name: str
     birth_date: str
     kelas: str
+    is_inklusi: bool = False
+    jenis_kebutuhan: Optional[str] = None
+    catatan_inklusi: Optional[str] = None
 
 class MuridCreate(MuridBase):
     pass
@@ -18,6 +21,9 @@ class MuridUpdate(MuridBase):
 class MuridOut(MuridBase):
     id: int
     created_at: str
+    is_inklusi: bool
+    jenis_kebutuhan: Optional[str] = None
+    catatan_inklusi: Optional[str] = None
 
     class Config:
         from_attributes = True

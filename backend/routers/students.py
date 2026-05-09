@@ -12,6 +12,32 @@ def get_students(db: Session = Depends(get_db)):
     return db.query(models.Murid).all()
 
 
+@router.get("/inklusi", response_model=list[schemas.MuridOut])
+def get_students_inklusi(db: Session = Depends(get_db)):
+    """Hanya menampilkan siswa yang berstatus inklusi/ABK."""
+    return db.query(models.Murid).filter(models.Murid.is_inklusi == True).all()
+
+
+@router.get("/inklusi/stats")
+def get_inklusi_stats(db: Session = Depends(get_db)):
+    """Statistik ringkasan siswa inklusi per jenis kebutuhan."""
+    total = db.query(models.Murid).count()
+    inklusi = db.query(models.Murid).filter(models.Murid.is_inklusi == True).all()
+    total_inklusi = len(inklusi)
+
+    by_jenis = {}
+    for s in inklusi:
+        k = s.jenis_kebutuhan or "Tidak Diketahui"
+        by_jenis[k] = by_jenis.get(k, 0) + 1
+
+    return {
+        "total_siswa": total,
+        "total_inklusi": total_inklusi,
+        "total_reguler": total - total_inklusi,
+        "by_jenis_kebutuhan": by_jenis,
+    }
+
+
 @router.post("/", response_model=schemas.MuridOut, status_code=201)
 def create_student(student: schemas.MuridCreate, db: Session = Depends(get_db)):
     db_student = models.Murid(

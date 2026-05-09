@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, ForeignKey, Text
+from sqlalchemy import Column, Integer, String, ForeignKey, Text, Boolean
 from sqlalchemy.orm import relationship
 from database import Base
 
@@ -11,6 +11,11 @@ class Murid(Base):
     birth_date = Column(String, nullable=False)
     kelas = Column(String, nullable=False)
     created_at = Column(String, nullable=False)
+
+    # Inklusi / ABK
+    is_inklusi = Column(Boolean, default=False, nullable=False)
+    jenis_kebutuhan = Column(String, nullable=True)   # Kategori hambatan
+    catatan_inklusi = Column(Text, nullable=True)      # Catatan penanganan khusus
 
     kehadiran = relationship("Kehadiran", back_populates="murid", cascade="all, delete")
 
