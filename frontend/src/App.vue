@@ -41,7 +41,8 @@
               active-class="nav-link-active"
               >📖 Story</router-link
             >
-            <router-link to="/rpp" class="nav-link" active-class="nav-link-active">📋 RPP</router-link>
+            <router-link to="/rpp" class="nav-link" active-class="nav-link-active">📋 RPP Mingguan</router-link>
+            <router-link to="/report" class="nav-link" active-class="nav-link-active">📊 Report</router-link>
             <router-link to="/gallery" class="nav-link" active-class="nav-link-active">📸 Galeri</router-link>
             <router-link v-if="auth.isAdmin" to="/siswa" class="nav-link" active-class="nav-link-active">👥 Siswa</router-link>
           </div>
@@ -83,6 +84,7 @@
             >📖 Story</router-link
           >
           <router-link to="/rpp" class="nav-link text-sm" active-class="nav-link-active">📋 RPP</router-link>
+          <router-link to="/report" class="nav-link text-sm" active-class="nav-link-active">📊 Report</router-link>
           <router-link to="/gallery" class="nav-link text-sm" active-class="nav-link-active">📸 Galeri</router-link>
           <router-link v-if="auth.isAdmin" to="/siswa" class="nav-link text-sm" active-class="nav-link-active">👥 Siswa</router-link>
         </div>

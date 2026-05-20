@@ -32,6 +32,12 @@ const routes = [
     meta: { requiresAuth: true },
   },
   {
+    path: "/report",
+    name: "Report",
+    component: () => import("../views/ReportView.vue"),
+    meta: { requiresAuth: true },
+  },
+  {
     path: "/gallery",
     name: "Gallery",
     component: () => import("../views/GalleryView.vue"),

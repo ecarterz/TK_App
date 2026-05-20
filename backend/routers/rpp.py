@@ -8,11 +8,8 @@ router = APIRouter(prefix="/api/rpp", tags=["rpp"])
 
 
 @router.get("/", response_model=list[schemas.RPPOut])
-def get_rpp(date: str = None, db: Session = Depends(get_db)):
-    query = db.query(models.RPP)
-    if date:
-        query = query.filter(models.RPP.date == date)
-    return query.order_by(models.RPP.date.desc()).all()
+def get_rpp(db: Session = Depends(get_db)):
+    return db.query(models.RPP).order_by(models.RPP.tanggal_mulai.desc()).all()
 
 
 @router.get("/{rpp_id}", response_model=schemas.RPPOut)
@@ -25,10 +22,15 @@ def get_rpp_by_id(rpp_id: int, db: Session = Depends(get_db)):
 
 @router.post("/", response_model=schemas.RPPOut, status_code=201)
 def create_rpp(rpp: schemas.RPPCreate, db: Session = Depends(get_db)):
-    # Cek apakah sudah ada RPP untuk tanggal ini
-    existing = db.query(models.RPP).filter(models.RPP.date == rpp.date).first()
+    # Cek apakah sudah ada RPP untuk minggu yang sama (tumpang tindih tanggal_mulai)
+    existing = db.query(models.RPP).filter(
+        models.RPP.tanggal_mulai == rpp.tanggal_mulai
+    ).first()
     if existing:
-        raise HTTPException(status_code=400, detail="RPP untuk tanggal ini sudah ada. Gunakan PUT untuk update.")
+        raise HTTPException(
+            status_code=400,
+            detail="RPP untuk minggu ini sudah ada. Gunakan PUT untuk update."
+        )
     db_rpp = models.RPP(
         **rpp.model_dump(),
         created_at=datetime.now().strftime("%Y-%m-%d %H:%M:%S")
