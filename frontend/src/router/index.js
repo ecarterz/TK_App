@@ -49,6 +49,18 @@ const routes = [
     component: () => import("../views/SiswaView.vue"),
     meta: { requiresAuth: true, requiresAdmin: true },
   },
+  {
+    path: "/guru",
+    name: "Guru",
+    component: () => import("../views/GuruView.vue"),
+    meta: { requiresAuth: true, requiresAdmin: true },
+  },
+  {
+    path: "/kelas",
+    name: "Kelas",
+    component: () => import("../views/KelasView.vue"),
+    meta: { requiresAuth: true, requiresAdmin: true },
+  },
 ];
 
 

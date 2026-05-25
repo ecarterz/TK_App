@@ -7,7 +7,9 @@ from typing import Optional, List
 class MuridBase(BaseModel):
     name: str
     birth_date: str
+    jenis_kelamin: Optional[str] = None    # Laki-laki / Perempuan
     kelas: str
+    nama_orang_tua: Optional[str] = None   # Nama wali/orang tua
     is_inklusi: bool = False
     jenis_kebutuhan: Optional[str] = None
     catatan_inklusi: Optional[str] = None
@@ -21,9 +23,6 @@ class MuridUpdate(MuridBase):
 class MuridOut(MuridBase):
     id: int
     created_at: str
-    is_inklusi: bool
-    jenis_kebutuhan: Optional[str] = None
-    catatan_inklusi: Optional[str] = None
 
     class Config:
         from_attributes = True
@@ -59,6 +58,52 @@ class AttendanceStatsOut(BaseModel):
     students: list[AttendanceStatStudent]
 
 
+# ─── Guru ─────────────────────────────────────────────────────────────────────
+
+class GuruBase(BaseModel):
+    name: str
+    email: str
+    no_hp: Optional[str] = None
+    jabatan: Optional[str] = None
+    kelas_ajar: Optional[str] = None
+
+class GuruCreate(GuruBase):
+    pass
+
+class GuruUpdate(GuruBase):
+    pass
+
+class GuruOut(GuruBase):
+    id: int
+    created_at: str
+
+    class Config:
+        from_attributes = True
+
+
+# ─── Kelas ────────────────────────────────────────────────────────────────────
+
+class KelasBase(BaseModel):
+    nama_kelas: str       # Contoh: TK B - Mawar
+    tingkat: str          # TK A / TK B
+    wali_kelas: Optional[str] = None
+    tahun_ajaran: Optional[str] = None
+
+class KelasCreate(KelasBase):
+    pass
+
+class KelasUpdate(KelasBase):
+    pass
+
+class KelasOut(KelasBase):
+    id: int
+    created_at: str
+    jumlah_siswa: Optional[int] = 0
+
+    class Config:
+        from_attributes = True
+
+
 # ─── Gallery ──────────────────────────────────────────────────────────────────
 
 GALLERY_KATEGORI = ["Kegiatan", "Prestasi", "Acara", "Outing", "Lainnya"]
@@ -84,6 +129,7 @@ class GalleryStatsOut(BaseModel):
 class StoryBase(BaseModel):
     nama_anak: str
     date: str
+    catatan_agama_moral: str        # Aspek Agama & Moral (sesuai PDF)
     catatan_kognitif: str
     catatan_bahasa: str
     catatan_motorik_kasar: str
@@ -106,31 +152,28 @@ class StoryOut(StoryBase):
         from_attributes = True
 
 
-# ─── Report Perkembangan (SAW) ────────────────────────────────────────────────
+# ─── Report Perkembangan (Weighted Score) ─────────────────────────────────────
+#
+# BOBOT sesuai PDF:
+#   NAM 20%, SE 20%, KOG 15%, BHS 15%, MOH 10%, MOK 10%, SNI 10%  → Total 100%
+#
+# THRESHOLD sesuai PDF:
+#   1.0 – 1.9 → BB
+#   2.0 – 2.9 → MB
+#   3.0 – 3.4 → BSH
+#   3.5 – 4.0 → BSB
 
-LEVEL_MAP = {"BB": 1, "MB": 2, "BSH": 3, "BSB": 4}
-LEVEL_REVERSE = {1: "BB", 2: "MB", 3: "BSH", 4: "BSB"}
-
-# Bobot SAW per aspek (total = 1.0)
 BOBOT_SAW = {
     "nam": 0.20,   # Nilai Agama & Moral
     "se":  0.20,   # Sosial Emosional
-    "kog": 0.18,   # Kognitif
-    "bhs": 0.17,   # Bahasa
+    "kog": 0.15,   # Kognitif
+    "bhs": 0.15,   # Bahasa
     "moh": 0.10,   # Motorik Halus
     "mok": 0.10,   # Motorik Kasar
-    "sni": 0.05,   # Seni
+    "sni": 0.10,   # Seni
 }
 
-class AspekInput(BaseModel):
-    """Skor aspek dalam bentuk BB/MB/BSH/BSB"""
-    level_nam: str   # Nilai Agama & Moral
-    level_mok: str   # Motorik Kasar
-    level_moh: str   # Motorik Halus
-    level_kog: str   # Kognitif
-    level_bhs: str   # Bahasa
-    level_se: str    # Sosial Emosional
-    level_sni: str   # Seni
+LEVEL_REVERSE = {1: "BB", 2: "MB", 3: "BSH", 4: "BSB"}
 
 class ReportCreate(BaseModel):
     student_id: int
@@ -160,7 +203,6 @@ class ReportOut(BaseModel):
     status_akhir: str
     catatan_tambahan: Optional[str] = None
     created_at: str
-    # Enriched fields (dari join dengan Murid)
     murid_name: Optional[str] = None
     murid_birth_date: Optional[str] = None
     murid_kelas: Optional[str] = None

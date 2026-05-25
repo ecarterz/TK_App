@@ -5,23 +5,16 @@
     <div class="flex items-center justify-between mb-6 flex-wrap gap-4">
       <div>
         <h1 class="text-2xl font-extrabold text-gray-800">📖 Story Learning</h1>
-        <p class="text-gray-500 text-sm mt-1">Catatan perkembangan anak per aspek</p>
+        <p class="text-gray-500 text-sm mt-1">Catatan perkembangan anak per 7 aspek</p>
       </div>
       <button @click="openForm()" class="btn-primary">+ Tambah Catatan</button>
     </div>
 
     <!-- Filter Nama -->
     <div class="flex gap-3 items-center mb-5 flex-wrap">
-      <input
-        v-model="searchNama"
-        @input="loadStories"
-        type="text"
-        placeholder="🔍 Cari nama anak..."
-        class="input-field max-w-xs text-sm"
-      />
-      <span v-if="stories.length" class="text-sm text-gray-400">
-        {{ stories.length }} catatan ditemukan
-      </span>
+      <input v-model="searchNama" @input="loadStories" type="text"
+        placeholder="🔍 Cari nama anak..." class="input-field max-w-xs text-sm" />
+      <span v-if="stories.length" class="text-sm text-gray-400">{{ stories.length }} catatan</span>
     </div>
 
     <!-- Loading -->
@@ -38,17 +31,13 @@
 
     <!-- Daftar Story -->
     <div v-else class="space-y-4">
-      <div
-        v-for="s in stories" :key="s.id"
-        class="card hover:shadow-lg transition-all hover:-translate-y-0.5 border border-gray-100"
-      >
+      <div v-for="s in stories" :key="s.id"
+        class="card hover:shadow-lg transition-all hover:-translate-y-0.5 border border-gray-100">
         <!-- Card Header -->
         <div class="flex items-start justify-between gap-3 mb-4">
-          <div>
-            <div class="flex items-center gap-2 flex-wrap">
-              <span class="text-lg font-extrabold text-gray-800">👶 {{ s.nama_anak }}</span>
-              <span class="text-sm text-gray-400 bg-amber-50 px-2 py-0.5 rounded-full">{{ formatDate(s.date) }}</span>
-            </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-lg font-extrabold text-gray-800">👶 {{ s.nama_anak }}</span>
+            <span class="text-sm text-gray-400 bg-amber-50 px-2 py-0.5 rounded-full">{{ formatDate(s.date) }}</span>
           </div>
           <div class="flex gap-2 shrink-0">
             <button @click="openForm(s)" class="text-xs btn-outline py-1 px-3">Edit</button>
@@ -56,8 +45,12 @@
           </div>
         </div>
 
-        <!-- Aspek Grid -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-3">
+        <!-- 7 Aspek Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 mb-3">
+          <div class="aspek-card bg-green-50 border-green-200">
+            <span class="aspek-label text-green-700">🙏 Agama & Moral</span>
+            <p class="aspek-text">{{ s.catatan_agama_moral }}</p>
+          </div>
           <div class="aspek-card bg-blue-50 border-blue-200">
             <span class="aspek-label text-blue-700">🧠 Kognitif</span>
             <p class="aspek-text">{{ s.catatan_kognitif }}</p>
@@ -84,13 +77,10 @@
           </div>
         </div>
 
-        <!-- Foto (jika ada) -->
+        <!-- Foto -->
         <div v-if="s.foto_path" class="mt-2">
-          <img
-            :src="`http://localhost:8000${s.foto_path}`"
-            alt="Foto kegiatan"
-            class="rounded-xl max-h-48 object-cover border border-gray-200"
-          />
+          <img :src="`http://localhost:8000${s.foto_path}`" alt="Foto kegiatan"
+            class="rounded-xl max-h-48 object-cover border border-gray-200" />
         </div>
       </div>
     </div>
@@ -99,28 +89,18 @@
     <div v-if="showModal" class="fixed inset-0 bg-black/50 flex items-start justify-center z-50 p-4 overflow-y-auto">
       <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl p-6 my-6">
         <h2 class="font-bold text-lg text-gray-800 mb-5">
-          {{ editingId ? '✏️ Edit Catatan Perkembangan' : '➕ Catatan Perkembangan Baru' }}
+          {{ editingId ? '✏️ Edit Catatan' : '➕ Catatan Perkembangan Baru' }}
         </h2>
         <form @submit.prevent="submitStory" class="space-y-4">
 
-          <!-- Nama Anak & Tanggal -->
+          <!-- Nama & Tanggal -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-sm font-semibold text-gray-600 mb-1">
-                Nama Anak <span class="text-red-400">*</span>
-              </label>
-              <input
-                v-model="form.nama_anak"
-                type="text"
-                placeholder="Contoh: Anami"
-                class="input-field"
-                required
-              />
+              <label class="block text-sm font-semibold text-gray-600 mb-1">Nama Anak <span class="text-red-400">*</span></label>
+              <input v-model="form.nama_anak" type="text" placeholder="Contoh: Anami" class="input-field" required />
             </div>
             <div>
-              <label class="block text-sm font-semibold text-gray-600 mb-1">
-                Tanggal <span class="text-red-400">*</span>
-              </label>
+              <label class="block text-sm font-semibold text-gray-600 mb-1">Tanggal <span class="text-red-400">*</span></label>
               <input v-model="form.date" type="date" class="input-field" required />
             </div>
           </div>
@@ -128,83 +108,61 @@
           <!-- Divider -->
           <div class="border-t border-gray-100 pt-2">
             <p class="text-xs font-bold text-gray-400 uppercase tracking-wide mb-3">
-              Catatan Per Aspek Perkembangan (semua wajib diisi)
+              7 Aspek Perkembangan (semua wajib diisi)
             </p>
           </div>
 
-          <!-- 6 Aspek -->
+          <!-- 7 Aspek -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
+              <label class="block text-sm font-semibold text-green-700 mb-1">🙏 Agama & Moral *</label>
+              <textarea v-model="form.catatan_agama_moral" rows="3"
+                placeholder="Contoh: Berdoa sebelum kegiatan, menjaga kebersihan, berbagi dengan teman..."
+                class="input-field resize-none text-sm" required></textarea>
+            </div>
+            <div>
               <label class="block text-sm font-semibold text-blue-700 mb-1">🧠 Kognitif *</label>
-              <textarea
-                v-model="form.catatan_kognitif"
-                rows="3"
+              <textarea v-model="form.catatan_kognitif" rows="3"
                 placeholder="Contoh: Mampu mengenal angka 1-15, mengelompokkan benda berdasarkan warna..."
-                class="input-field resize-none text-sm"
-                required
-              ></textarea>
+                class="input-field resize-none text-sm" required></textarea>
             </div>
             <div>
               <label class="block text-sm font-semibold text-purple-700 mb-1">💬 Bahasa *</label>
-              <textarea
-                v-model="form.catatan_bahasa"
-                rows="3"
-                placeholder="Contoh: Lancar bicara, kosakata kaya, mulai membaca suku kata..."
-                class="input-field resize-none text-sm"
-                required
-              ></textarea>
+              <textarea v-model="form.catatan_bahasa" rows="3"
+                placeholder="Contoh: Lancar berbicara, kosakata kaya, mulai membaca suku kata..."
+                class="input-field resize-none text-sm" required></textarea>
             </div>
             <div>
               <label class="block text-sm font-semibold text-emerald-700 mb-1">🏃 Motorik Kasar *</label>
-              <textarea
-                v-model="form.catatan_motorik_kasar"
-                rows="3"
-                placeholder="Contoh: Berlari, melompat, keseimbangan tubuh, koordinasi gerak..."
-                class="input-field resize-none text-sm"
-                required
-              ></textarea>
+              <textarea v-model="form.catatan_motorik_kasar" rows="3"
+                placeholder="Contoh: Berlari dengan koordinasi baik, melompat dengan satu kaki..."
+                class="input-field resize-none text-sm" required></textarea>
             </div>
             <div>
               <label class="block text-sm font-semibold text-teal-700 mb-1">✏️ Motorik Halus *</label>
-              <textarea
-                v-model="form.catatan_motorik_halus"
-                rows="3"
-                placeholder="Contoh: Menggunting, mewarnai, memegang pensil, meronce..."
-                class="input-field resize-none text-sm"
-                required
-              ></textarea>
+              <textarea v-model="form.catatan_motorik_halus" rows="3"
+                placeholder="Contoh: Memegang pensil dengan benar, menggunting mengikuti garis..."
+                class="input-field resize-none text-sm" required></textarea>
             </div>
             <div>
               <label class="block text-sm font-semibold text-pink-700 mb-1">❤️ Sosial Emosional *</label>
-              <textarea
-                v-model="form.catatan_sosial_emosional"
-                rows="3"
-                placeholder="Contoh: Berbagi dengan teman, antri, mengelola emosi..."
-                class="input-field resize-none text-sm"
-                required
-              ></textarea>
+              <textarea v-model="form.catatan_sosial_emosional" rows="3"
+                placeholder="Contoh: Berbagi mainan, antri dengan sabar, mengelola emosi..."
+                class="input-field resize-none text-sm" required></textarea>
             </div>
-            <div>
+            <div class="sm:col-span-2">
               <label class="block text-sm font-semibold text-amber-700 mb-1">🎨 Seni *</label>
-              <textarea
-                v-model="form.catatan_seni"
-                rows="3"
-                placeholder="Contoh: Menggambar, bernyanyi, berkreasi dengan berbagai media..."
-                class="input-field resize-none text-sm"
-                required
-              ></textarea>
+              <textarea v-model="form.catatan_seni" rows="3"
+                placeholder="Contoh: Menggambar, mewarnai, bernyanyi, berkreasi..."
+                class="input-field resize-none text-sm" required></textarea>
             </div>
           </div>
 
           <!-- Upload Foto -->
           <div class="border-t border-gray-100 pt-3">
             <label class="block text-sm font-semibold text-gray-600 mb-2">📷 Upload Foto (opsional)</label>
-            <div
-              class="border-2 border-dashed border-gray-200 rounded-xl p-4 text-center cursor-pointer hover:border-amber-300 transition-colors"
-              @click="$refs.fotoInput.click()"
-              @dragover.prevent
-              @drop.prevent="handleDrop"
-            >
+            <div class="border-2 border-dashed border-gray-200 rounded-xl p-4 text-center cursor-pointer hover:border-amber-300 transition-colors"
+              @click="$refs.fotoInput.click()" @dragover.prevent @drop.prevent="handleDrop">
               <div v-if="fotoPreview">
                 <img :src="fotoPreview" class="max-h-36 mx-auto rounded-lg object-cover mb-2" />
                 <p class="text-xs text-gray-400">Klik untuk ganti foto</p>
@@ -212,19 +170,13 @@
               <div v-else>
                 <div class="text-3xl mb-1">📷</div>
                 <p class="text-sm text-gray-400">Klik atau drag foto ke sini</p>
-                <p class="text-xs text-gray-300 mt-0.5">JPG, PNG, WEBP (maks 5MB)</p>
+                <p class="text-xs text-gray-300 mt-0.5">JPG, PNG, WEBP</p>
               </div>
-              <input
-                ref="fotoInput"
-                type="file"
-                accept="image/*"
-                class="hidden"
-                @change="handleFotoChange"
-              />
+              <input ref="fotoInput" type="file" accept="image/*" class="hidden" @change="handleFotoChange" />
             </div>
           </div>
 
-          <!-- Tombol Aksi -->
+          <!-- Tombol -->
           <div class="flex gap-3 pt-1">
             <button type="submit" :disabled="saving" class="btn-primary flex-1">
               {{ saving ? 'Menyimpan...' : (editingId ? 'Update Catatan' : 'Simpan Catatan') }}
@@ -256,6 +208,7 @@ const fotoInput = ref(null)
 const EMPTY_FORM = () => ({
   nama_anak: '',
   date: new Date().toISOString().split('T')[0],
+  catatan_agama_moral: '',
   catatan_kognitif: '',
   catatan_bahasa: '',
   catatan_motorik_kasar: '',
@@ -281,6 +234,7 @@ function openForm(s = null) {
     form.value = {
       nama_anak: s.nama_anak,
       date: s.date,
+      catatan_agama_moral: s.catatan_agama_moral || '',
       catatan_kognitif: s.catatan_kognitif,
       catatan_bahasa: s.catatan_bahasa,
       catatan_motorik_kasar: s.catatan_motorik_kasar,
@@ -289,9 +243,7 @@ function openForm(s = null) {
       catatan_seni: s.catatan_seni,
       foto_path: s.foto_path,
     }
-    if (s.foto_path) {
-      fotoPreview.value = `${API}${s.foto_path}`
-    }
+    if (s.foto_path) fotoPreview.value = `${API}${s.foto_path}`
   } else {
     editingId.value = null
     form.value = EMPTY_FORM()
@@ -326,11 +278,7 @@ async function loadStories() {
     const params = searchNama.value ? { nama_anak: searchNama.value } : {}
     const res = await axios.get(`${API}/api/story/`, { params })
     stories.value = res.data
-  } catch (e) {
-    console.error(e)
-  } finally {
-    loading.value = false
-  }
+  } catch (e) { console.error(e) } finally { loading.value = false }
 }
 
 async function submitStory() {
@@ -343,7 +291,6 @@ async function submitStory() {
       const res = await axios.post(`${API}/api/story/`, form.value)
       savedId = res.data.id
     }
-    // Upload foto jika ada file baru
     if (fotoFile.value && savedId) {
       const fd = new FormData()
       fd.append('file', fotoFile.value)
@@ -356,32 +303,22 @@ async function submitStory() {
   } catch (e) {
     console.error(e)
     alert('Gagal menyimpan catatan.')
-  } finally {
-    saving.value = false
-  }
+  } finally { saving.value = false }
 }
 
 async function hapusStory(id) {
-  if (!confirm('Hapus catatan perkembangan ini?')) return
+  if (!confirm('Hapus catatan ini?')) return
   try {
     await axios.delete(`${API}/api/story/${id}`)
     await loadStories()
-  } catch (e) {
-    console.error(e)
-  }
+  } catch (e) { console.error(e) }
 }
 
 onMounted(loadStories)
 </script>
 
 <style scoped>
-.aspek-card {
-  @apply rounded-xl border p-3;
-}
-.aspek-label {
-  @apply text-xs font-bold block mb-1;
-}
-.aspek-text {
-  @apply text-xs text-gray-600 leading-relaxed line-clamp-3;
-}
+.aspek-card { @apply rounded-xl border p-3; }
+.aspek-label { @apply text-xs font-bold block mb-1; }
+.aspek-text { @apply text-xs text-gray-600 leading-relaxed line-clamp-3; }
 </style>

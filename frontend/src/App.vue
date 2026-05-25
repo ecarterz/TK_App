@@ -45,6 +45,8 @@
             <router-link to="/report" class="nav-link" active-class="nav-link-active">📊 Report</router-link>
             <router-link to="/gallery" class="nav-link" active-class="nav-link-active">📸 Galeri</router-link>
             <router-link v-if="auth.isAdmin" to="/siswa" class="nav-link" active-class="nav-link-active">👥 Siswa</router-link>
+            <router-link v-if="auth.isAdmin" to="/guru" class="nav-link" active-class="nav-link-active">👩‍🏫 Guru</router-link>
+            <router-link v-if="auth.isAdmin" to="/kelas" class="nav-link" active-class="nav-link-active">🏫 Kelas</router-link>
           </div>
 
           <!-- User + Logout -->
@@ -87,6 +89,8 @@
           <router-link to="/report" class="nav-link text-sm" active-class="nav-link-active">📊 Report</router-link>
           <router-link to="/gallery" class="nav-link text-sm" active-class="nav-link-active">📸 Galeri</router-link>
           <router-link v-if="auth.isAdmin" to="/siswa" class="nav-link text-sm" active-class="nav-link-active">👥 Siswa</router-link>
+          <router-link v-if="auth.isAdmin" to="/guru" class="nav-link text-sm" active-class="nav-link-active">👩‍🏫 Guru</router-link>
+          <router-link v-if="auth.isAdmin" to="/kelas" class="nav-link text-sm" active-class="nav-link-active">🏫 Kelas</router-link>
         </div>
       </div>
     </nav>

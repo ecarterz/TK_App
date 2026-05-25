@@ -5,7 +5,7 @@
     <div class="flex items-center justify-between mb-6 flex-wrap gap-4">
       <div>
         <h1 class="text-2xl font-extrabold text-gray-800">📊 Report Perkembangan Anak</h1>
-        <p class="text-gray-500 text-sm mt-1">Penilaian capaian per aspek dengan metode SAW</p>
+        <p class="text-gray-500 text-sm mt-1">Penilaian capaian per aspek dengan metode Weighted Score</p>
       </div>
       <button @click="openForm()" class="btn-primary">+ Buat Report</button>
     </div>
@@ -169,7 +169,7 @@
             {{ getStatusLabel(selectedReport.status_akhir) }}
           </p>
           <p class="text-sm text-gray-500 mt-0.5">
-            Skor SAW: {{ selectedReport.skor_total.toFixed(4) }} / 4.00 · {{ selectedReport.persentase }}%
+            Skor: {{ selectedReport.skor_total.toFixed(4) }} / 4.00 · {{ selectedReport.persentase }}%
           </p>
         </div>
 
@@ -287,7 +287,7 @@
 
           <!-- Preview Skor -->
           <div v-if="previewSkor" class="bg-gray-50 rounded-xl p-3 border border-gray-200">
-            <p class="text-xs font-bold text-gray-500 mb-1">Preview Skor SAW</p>
+            <p class="text-xs font-bold text-gray-500 mb-1">Preview Skor Weighted Score</p>
             <div class="flex items-center gap-3">
               <span class="text-2xl font-black" :class="getStatusColor(previewSkor.status)">
                 {{ previewSkor.total.toFixed(2) }} / 4.00
@@ -334,13 +334,13 @@ const ASPEK_LIST = [
   { key: 'skor_nam', kode: 'NAM', nama: 'Nilai Agama & Moral', icon: '🙏', bobot: 0.20 },
   { key: 'skor_mok', kode: 'MOK', nama: 'Motorik Kasar',       icon: '🏃', bobot: 0.10 },
   { key: 'skor_moh', kode: 'MOH', nama: 'Motorik Halus',       icon: '✏️', bobot: 0.10 },
-  { key: 'skor_kog', kode: 'KOG', nama: 'Kognitif',            icon: '🧠', bobot: 0.18 },
-  { key: 'skor_bhs', kode: 'BHS', nama: 'Bahasa',              icon: '💬', bobot: 0.17 },
+  { key: 'skor_kog', kode: 'KOG', nama: 'Kognitif',            icon: '🧠', bobot: 0.15 },
+  { key: 'skor_bhs', kode: 'BHS', nama: 'Bahasa',              icon: '💬', bobot: 0.15 },
   { key: 'skor_se',  kode: 'SE',  nama: 'Sosial Emosional',    icon: '❤️',  bobot: 0.20 },
-  { key: 'skor_sni', kode: 'SNI', nama: 'Seni',                icon: '🎨', bobot: 0.05 },
+  { key: 'skor_sni', kode: 'SNI', nama: 'Seni',                icon: '🎨', bobot: 0.10 },
 ]
 
-const BOBOT = { skor_nam: 0.20, skor_se: 0.20, skor_kog: 0.18, skor_bhs: 0.17, skor_moh: 0.10, skor_mok: 0.10, skor_sni: 0.05 }
+const BOBOT = { skor_nam: 0.20, skor_se: 0.20, skor_kog: 0.15, skor_bhs: 0.15, skor_moh: 0.10, skor_mok: 0.10, skor_sni: 0.10 }
 
 const EMPTY_FORM = () => ({
   student_id: '',
@@ -358,10 +358,11 @@ const previewSkor = computed(() => {
   const skor = [f.skor_nam, f.skor_mok, f.skor_moh, f.skor_kog, f.skor_bhs, f.skor_se, f.skor_sni]
   if (skor.some(s => !s || s === 0)) return null
   const total =
-    f.skor_nam * 0.20 + f.skor_se * 0.20 + f.skor_kog * 0.18 +
-    f.skor_bhs * 0.17 + f.skor_moh * 0.10 + f.skor_mok * 0.10 + f.skor_sni * 0.05
+    f.skor_nam * 0.20 + f.skor_se * 0.20 + f.skor_kog * 0.15 +
+    f.skor_bhs * 0.15 + f.skor_moh * 0.10 + f.skor_mok * 0.10 + f.skor_sni * 0.10
   const persen = (total / 4.0) * 100
-  let status = total >= 3.5 ? 'BSB' : total >= 2.5 ? 'BSH' : total >= 1.5 ? 'MB' : 'BB'
+  // Threshold sesuai PDF: 1.0-1.9=BB, 2.0-2.9=MB, 3.0-3.4=BSH, 3.5-4.0=BSB
+  let status = total >= 3.5 ? 'BSB' : total >= 3.0 ? 'BSH' : total >= 2.0 ? 'MB' : 'BB'
   return { total, persen, status }
 })
 
@@ -416,7 +417,8 @@ function getAspekRows(r) {
   })
 }
 function getAspekPerhatian(r) {
-  return getAspekRows(r).filter(a => a.skor === 1)
+  // Sesuai PDF: aspek dengan nilai <= 2 perlu perhatian khusus
+  return getAspekRows(r).filter(a => a.skor <= 2)
 }
 function getAspekKuat(r) {
   return getAspekRows(r).filter(a => a.skor === 4)

@@ -58,16 +58,31 @@
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div>
+              <label class="block text-sm font-semibold text-gray-600 mb-1">Jenis Kelamin</label>
+              <select v-model="form.jenis_kelamin" class="input-field">
+                <option value="">-- Pilih --</option>
+                <option value="Laki-laki">Laki-laki</option>
+                <option value="Perempuan">Perempuan</option>
+              </select>
+            </div>
+            <div>
               <label class="block text-sm font-semibold text-gray-600 mb-1">Tanggal Lahir</label>
               <input v-model="form.birth_date" type="date" class="input-field" required />
             </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
             <div>
               <label class="block text-sm font-semibold text-gray-600 mb-1">Kelas</label>
               <select v-model="form.kelas" class="input-field" required>
                 <option value="">-- Pilih kelas --</option>
-                <option value="TK A">TK A</option>
-                <option value="TK B">TK B</option>
+                <option v-for="k in kelasList" :key="k.id" :value="k.nama_kelas">{{ k.nama_kelas }}</option>
+                <option value="TK A">TK A (Umum)</option>
+                <option value="TK B">TK B (Umum)</option>
               </select>
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-gray-600 mb-1">Nama Orang Tua / Wali</label>
+              <input v-model="form.nama_orang_tua" type="text" placeholder="Nama wali siswa" class="input-field" />
             </div>
           </div>
 
@@ -152,8 +167,10 @@
             <tr class="border-b border-gray-100">
               <th class="text-left py-3 px-3 text-sm font-semibold text-gray-600">No</th>
               <th class="text-left py-3 px-3 text-sm font-semibold text-gray-600">Nama</th>
+              <th class="text-left py-3 px-3 text-sm font-semibold text-gray-600 hidden md:table-cell">JK</th>
               <th class="text-left py-3 px-3 text-sm font-semibold text-gray-600 hidden sm:table-cell">Tanggal Lahir</th>
               <th class="text-left py-3 px-3 text-sm font-semibold text-gray-600">Kelas</th>
+              <th class="text-left py-3 px-3 text-sm font-semibold text-gray-600 hidden lg:table-cell">Orang Tua</th>
               <th class="text-left py-3 px-3 text-sm font-semibold text-gray-600">Status</th>
               <th class="text-left py-3 px-3 text-sm font-semibold text-gray-600">Aksi</th>
             </tr>
@@ -170,10 +187,16 @@
                 </div>
                 <p v-if="s.is_inklusi && s.jenis_kebutuhan" class="text-xs text-purple-500 mt-0.5">{{ s.jenis_kebutuhan }}</p>
               </td>
+              <td class="py-3 px-3 text-sm text-gray-500 hidden md:table-cell">
+                <span :class="s.jenis_kelamin === 'Laki-laki' ? 'text-blue-600' : s.jenis_kelamin === 'Perempuan' ? 'text-pink-600' : 'text-gray-300'">
+                  {{ s.jenis_kelamin === 'Laki-laki' ? '♂' : s.jenis_kelamin === 'Perempuan' ? '♀' : '-' }}
+                </span>
+              </td>
               <td class="py-3 px-3 text-sm text-gray-500 hidden sm:table-cell">{{ formatDate(s.birth_date) }}</td>
               <td class="py-3 px-3">
                 <span class="bg-amber-100 text-amber-700 text-xs font-semibold px-2 py-1 rounded-full">{{ s.kelas }}</span>
               </td>
+              <td class="py-3 px-3 text-sm text-gray-500 hidden lg:table-cell">{{ s.nama_orang_tua || '-' }}</td>
               <td class="py-3 px-3">
                 <span v-if="s.is_inklusi" class="text-xs bg-purple-100 text-purple-700 px-2 py-1 rounded-full font-semibold">Inklusi</span>
                 <span v-else class="text-xs bg-gray-100 text-gray-500 px-2 py-1 rounded-full font-semibold">Reguler</span>
@@ -198,6 +221,7 @@ import axios from 'axios'
 
 const API = 'http://localhost:8000'
 const siswaList = ref([])
+const kelasList = ref([])
 const loading = ref(true)
 const saving = ref(false)
 const showModal = ref(false)
@@ -207,7 +231,7 @@ const activeTab = ref('semua')
 const inklusiStats = ref(null)
 
 const EMPTY_FORM = () => ({
-  name: '', birth_date: '', kelas: '',
+  name: '', birth_date: '', jenis_kelamin: '', kelas: '', nama_orang_tua: '',
   is_inklusi: false, jenis_kebutuhan: '', catatan_inklusi: ''
 })
 const form = ref(EMPTY_FORM())
@@ -232,7 +256,9 @@ function openForm(siswa = null) {
     form.value = {
       name: siswa.name,
       birth_date: siswa.birth_date,
+      jenis_kelamin: siswa.jenis_kelamin || '',
       kelas: siswa.kelas,
+      nama_orang_tua: siswa.nama_orang_tua || '',
       is_inklusi: siswa.is_inklusi || false,
       jenis_kebutuhan: siswa.jenis_kebutuhan || '',
       catatan_inklusi: siswa.catatan_inklusi || ''
@@ -252,12 +278,14 @@ function closeModal() {
 async function loadSiswa() {
   loading.value = true
   try {
-    const [siswaRes, statsRes] = await Promise.all([
+    const [siswaRes, statsRes, kelasRes] = await Promise.all([
       axios.get(`${API}/api/students/`),
       axios.get(`${API}/api/students/inklusi/stats`),
+      axios.get(`${API}/api/kelas/`),
     ])
     siswaList.value = siswaRes.data
     inklusiStats.value = statsRes.data
+    kelasList.value = kelasRes.data
   } catch (e) {
     console.error(e)
   } finally {
@@ -271,7 +299,9 @@ async function submitForm() {
     const payload = {
       name: form.value.name,
       birth_date: form.value.birth_date,
+      jenis_kelamin: form.value.jenis_kelamin || null,
       kelas: form.value.kelas,
+      nama_orang_tua: form.value.nama_orang_tua || null,
       is_inklusi: form.value.is_inklusi,
       jenis_kebutuhan: form.value.is_inklusi ? (form.value.jenis_kebutuhan || null) : null,
       catatan_inklusi: form.value.is_inklusi ? (form.value.catatan_inklusi || null) : null,

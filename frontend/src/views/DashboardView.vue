@@ -123,7 +123,7 @@
         <h3
           class="font-bold text-gray-800 group-hover:text-amber-600 transition-colors"
         >
-          RPP Harian
+          RPP Mingguan
         </h3>
         <p class="text-sm text-gray-500 mt-1">Jurnal rencana kegiatan guru</p>
       </router-link>
